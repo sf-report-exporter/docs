@@ -55,7 +55,37 @@
       color: var(--navy);
       background: #ffffff;
     }
-    .btn-primary { background: var(--blue); border-color: var(--blue); color: #ffffff; }
+    .btn-primary { background: var(--blue); border-color: var(--blue); color: #ffffff; cursor: pointer; }
+    .support-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-top: 20px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      background: #f1f5f9;
+      font-size: 14px;
+    }
+    .support-bar code {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      color: var(--navy);
+    }
+    .copy-btn {
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--blue);
+      background: var(--blue);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: #014486; }
     footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); }
   </style>
 </head>
@@ -72,8 +102,13 @@
       <li><strong>Stale Report Audit:</strong> Spot Never Run, 6+ month, and 1+ year stale reports and export a clean CSV audit inventory.</li>
       <li><strong>Privacy-First:</strong> Runs entirely in your browser using your active Salesforce session. No CRM data ever leaves your computer.</li>
     </ul>
+    <div class="support-bar">
+      <strong>Support:</strong>
+      <code id="supportEmail">sfreportexporter.support@gmail.com</code>
+      <button id="copyEmailBtn" class="copy-btn" type="button">Copy Email</button>
+      <a class="btn" href="mailto:sfreportexporter.support@gmail.com">Open Mail App</a>
+    </div>
     <div class="links">
-      <a class="btn btn-primary" href="mailto:sfreportexporter.support@gmail.com">Contact Support</a>
       <a class="btn" href="./privacy-policy.html">Privacy Policy</a>
       <a class="btn" href="./terms-of-service.html">Terms of Service</a>
     </div>
@@ -81,5 +116,14 @@
       Published by Report Exporter Support. Independent tool — not affiliated with, endorsed by, or sponsored by Salesforce, Inc.
     </footer>
   </main>
+  <script>
+    document.getElementById('copyEmailBtn').addEventListener('click', function () {
+      var btn = this;
+      navigator.clipboard.writeText('sfreportexporter.support@gmail.com').then(function () {
+        btn.textContent = 'Copied!';
+        setTimeout(function () { btn.textContent = 'Copy Email'; }, 2000);
+      });
+    });
+  </script>
 </body>
 </html>
