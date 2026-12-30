@@ -3,119 +3,823 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bulk Report Exporter &amp; Cleaner for Salesforce</title>
+  <title>Bulk Report Exporter &amp; Cleaner for Salesforce — Free Chrome Extension</title>
+  <meta name="description" content="Bulk export multiple Salesforce reports into a single Multi-Tab Excel (.xlsx) workbook or ZIP of CSVs, save Star Favorites per org, and audit stale/unused reports — 100% free and client-side with zero OAuth setup." />
+  <meta property="og:title" content="Bulk Report Exporter &amp; Cleaner for Salesforce" />
+  <meta property="og:description" content="Export multiple Salesforce reports into one Multi-Tab Excel workbook or ZIP of CSVs and audit stale reports — 100% client-side in Chrome." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://sf-report-exporter.github.io/docs/" />
+  <meta property="og:image" content="https://sf-report-exporter.github.io/docs/assets/screenshot-1-bulk-export.png" />
+  <link rel="icon" type="image/png" href="./assets/icon128.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Bulk Report Exporter & Cleaner for Salesforce",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Chrome",
+    "url": "https://chromewebstore.google.com/detail/bulk-report-exporter-clea/ccjkepbhhniamdgogkpjnomddmkcjkfc",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "description": "100% client-side Chrome extension to bulk export Salesforce reports into a Multi-Tab Excel (.xlsx) workbook or ZIP of CSVs, star recurring favorites, and audit stale reports."
+  }
+  </script>
+
   <style>
     :root {
       --navy: #032d60;
+      --navy-deep: #021d40;
       --blue: #0176d3;
-      --text: #1f2937;
-      --muted: #5c6672;
-      --border: #e5e7eb;
+      --blue-hover: #014486;
+      --sky: #bae6fd;
       --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --green: #15803d;
+      --green-bg: #ecfdf3;
+      --radius-md: 10px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 2px 8px rgba(3, 45, 96, 0.06);
+      --shadow-lg: 0 24px 60px rgba(2, 29, 64, 0.28);
     }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
     body {
       margin: 0;
-      padding: 48px 20px 64px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       color: var(--text);
       background: var(--bg);
       line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
     }
-    main {
-      max-width: 720px;
+
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .container {
+      max-width: 1080px;
       margin: 0 auto;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 40px;
+      padding: 0 24px;
     }
-    .badge {
-      display: inline-block;
-      padding: 4px 10px;
+
+    /* Sticky Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      height: 66px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--navy);
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+    }
+
+    .brand:hover { text-decoration: none; }
+
+    .brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .nav-links a { color: var(--muted); }
+    .nav-links a:hover { color: var(--navy); text-decoration: none; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 9px;
+      font-size: 14.5px;
+      font-weight: 700;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:hover { text-decoration: none; }
+
+    .btn-sm { padding: 8px 15px; font-size: 13.5px; }
+
+    .btn-primary {
+      background: var(--blue);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(1, 118, 211, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: var(--blue-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-white {
+      background: #ffffff;
+      color: var(--navy);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-white:hover {
+      background: #f0f7ff;
+      transform: translateY(-1px);
+    }
+
+    .btn-outline-light {
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-outline-light:hover { background: rgba(255, 255, 255, 0.18); }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--navy);
+      border-color: var(--border);
+    }
+
+    .btn-outline:hover { background: #f8fafc; border-color: #cbd5e1; }
+
+    /* Hero */
+    .hero {
+      background: radial-gradient(circle at 18% 15%, #0e4f8a 0%, #032d60 52%, #021d40 100%);
+      color: #ffffff;
+      padding: 68px 0 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-inner {
+      text-align: center;
+      max-width: 820px;
+      margin: 0 auto;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
       border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: var(--sky);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-bottom: 18px;
+    }
+
+    .hero h1 {
+      margin: 0 0 18px;
+      font-size: clamp(32px, 5vw, 48px);
+      line-height: 1.12;
+      letter-spacing: -0.025em;
+      font-weight: 800;
+    }
+
+    .hero-sub {
+      margin: 0 auto 28px;
+      max-width: 670px;
+      font-size: 18px;
+      line-height: 1.55;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .trust-strip {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.85);
+      margin-bottom: 44px;
+    }
+
+    .trust-strip span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .trust-dot {
+      color: #4ade80;
+      font-weight: 800;
+    }
+
+    .hero-preview {
+      max-width: 760px;
+      margin: 0 auto;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow-lg), 0 0 0 1px rgba(255, 255, 255, 0.22);
+      background: #ffffff;
+      line-height: 0;
+    }
+
+    .hero-preview img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Sections */
+    .section {
+      padding: 72px 0;
+    }
+
+    .section--white {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .section-head {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 48px;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--blue);
+      margin-bottom: 8px;
+    }
+
+    .section-head h2 {
+      margin: 0 0 12px;
+      font-size: clamp(26px, 3.4vw, 34px);
+      line-height: 1.2;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+    }
+
+    .section-head p {
+      margin: 0;
+      font-size: 16px;
+      color: var(--muted);
+    }
+
+    /* Feature Showcase Rows */
+    .feature-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 56px;
+    }
+
+    .feature-row {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .feature-row--reverse .feature-media { order: -1; }
+
+    .feature-copy h3 {
+      margin: 0 0 12px;
+      font-size: 24px;
+      line-height: 1.25;
+      color: var(--navy);
+      letter-spacing: -0.015em;
+    }
+
+    .feature-copy p {
+      margin: 0 0 16px;
+      font-size: 15.5px;
+      color: var(--muted);
+    }
+
+    .check-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .check-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14.5px;
+      font-weight: 500;
+      color: var(--text);
+    }
+
+    .check-icon {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--green-bg);
+      color: var(--green);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .feature-media {
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 16px 40px rgba(3, 45, 96, 0.12);
+      line-height: 0;
+    }
+
+    .feature-media img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* 3-Step Grid */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 26px 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .step-num {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
       background: #eef4ff;
       color: var(--blue);
-      font-size: 12px;
-      font-weight: 700;
-      margin-bottom: 12px;
+      font-weight: 800;
+      font-size: 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 14px;
     }
-    h1 { margin: 0 0 12px; color: var(--navy); font-size: 28px; line-height: 1.25; }
-    .lead { margin: 0 0 24px; color: var(--muted); font-size: 16px; }
-    ul { padding-left: 20px; margin: 0 0 28px; }
-    li { margin-bottom: 8px; font-size: 15px; }
-    .links { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
-    .btn {
-      display: inline-block;
-      padding: 10px 16px;
-      border-radius: 8px;
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 14px;
-      border: 1px solid var(--border);
+
+    .step-card h3 {
+      margin: 0 0 8px;
+      font-size: 17px;
       color: var(--navy);
-      background: #ffffff;
     }
-    .btn-primary { background: var(--blue); border-color: var(--blue); color: #ffffff; cursor: pointer; }
+
+    .step-card p {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--muted);
+    }
+
+    /* Security Grid */
+    .security-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .sec-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 22px 24px;
+    }
+
+    .sec-card h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sec-card p {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--muted);
+    }
+
+    /* FAQ Accordion */
+    .faq-list {
+      max-width: 780px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    details.faq-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+    }
+
+    details.faq-item summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 15.5px;
+      color: var(--navy);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    details.faq-item summary::-webkit-details-marker { display: none; }
+
+    details.faq-item summary::after {
+      content: "+";
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--blue);
+      flex-shrink: 0;
+    }
+
+    details.faq-item[open] summary::after { content: "−"; }
+
+    details.faq-item p {
+      margin: 12px 0 0;
+      font-size: 14.5px;
+      color: var(--muted);
+    }
+
+    /* Bottom CTA + Support */
+    .cta-banner {
+      background: linear-gradient(135deg, #032d60 0%, #0176d3 100%);
+      color: #ffffff;
+      border-radius: var(--radius-lg);
+      padding: 44px 36px;
+      text-align: center;
+      box-shadow: 0 18px 44px rgba(3, 45, 96, 0.18);
+    }
+
+    .cta-banner h2 {
+      margin: 0 0 10px;
+      font-size: 28px;
+      letter-spacing: -0.02em;
+    }
+
+    .cta-banner p {
+      margin: 0 auto 22px;
+      max-width: 560px;
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 15.5px;
+    }
+
     .support-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
+      justify-content: center;
       gap: 10px;
-      margin-top: 20px;
-      padding: 12px 14px;
-      border-radius: 8px;
-      background: #f1f5f9;
+      margin-top: 28px;
+      padding: 16px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
       font-size: 14px;
     }
+
     .support-bar code {
-      background: #ffffff;
+      background: #f1f5f9;
       border: 1px solid var(--border);
-      padding: 3px 8px;
+      padding: 4px 10px;
       border-radius: 6px;
       font-size: 13.5px;
       color: var(--navy);
     }
-    .copy-btn {
-      padding: 6px 12px;
-      border-radius: 6px;
-      border: 1px solid var(--blue);
-      background: var(--blue);
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+      padding: 28px 0 40px;
+      font-size: 13.5px;
+      color: var(--muted);
     }
-    .copy-btn:hover { background: #014486; }
-    footer { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 13px; color: var(--muted); }
+
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 18px;
+      font-weight: 600;
+    }
+
+    .disclaimer {
+      width: 100%;
+      margin: 8px 0 0;
+      font-size: 12.5px;
+      color: #64748b;
+    }
+
+    @media (max-width: 860px) {
+      .nav-links { display: none; }
+      .feature-row { grid-template-columns: 1fr; gap: 24px; }
+      .feature-row--reverse .feature-media { order: 0; }
+      .steps-grid, .security-grid { grid-template-columns: 1fr; }
+      .hero { padding: 48px 0 56px; }
+      .section { padding: 52px 0; }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <span class="badge">100% Client-Side Chrome Extension</span>
-    <h1>Bulk Report Exporter &amp; Cleaner for Salesforce</h1>
-    <p class="lead">
-      Export multiple Salesforce reports in one click as a ZIP of CSVs or a single Multi-Tab Excel (<code>.xlsx</code>) workbook, star recurring favorites, and audit stale reports — with zero backend servers and zero OAuth setup.
-    </p>
-    <ul>
-      <li><strong>Bulk Export:</strong> Export selected reports or entire folders into UTF-8 CSV ZIPs or auto-formatted Multi-Tab Excel workbooks.</li>
-      <li><strong>Star Favorites:</strong> Save your recurring weekly/monthly reports per org for 2-click exports.</li>
-      <li><strong>Stale Report Audit:</strong> Spot Never Run, 6+ month, and 1+ year stale reports and export a clean CSV audit inventory.</li>
-      <li><strong>Privacy-First:</strong> Runs entirely in your browser using your active Salesforce session. No CRM data ever leaves your computer.</li>
-    </ul>
-    <div class="support-bar">
-      <strong>Support:</strong>
-      <code id="supportEmail">sfreportexporter.support@gmail.com</code>
-      <button id="copyEmailBtn" class="copy-btn" type="button">Copy Email</button>
-      <a class="btn" href="mailto:sfreportexporter.support@gmail.com">Open Mail App</a>
+  <!-- Sticky Navbar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" href="#">
+        <img src="./assets/icon128.png" alt="Bulk Report Exporter Icon" />
+        <span>Bulk Report Exporter</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How It Works</a>
+        <a href="#security">Security</a>
+        <a href="#faq">FAQ</a>
+        <a href="#support">Support</a>
+      </nav>
+      <a class="btn btn-primary btn-sm cws-install-link" href="https://chromewebstore.google.com/detail/bulk-report-exporter-clea/ccjkepbhhniamdgogkpjnomddmkcjkfc" target="_blank" rel="noopener noreferrer">
+        Add to Chrome — Free
+      </a>
     </div>
-    <div class="links">
-      <a class="btn" href="./privacy-policy.html">Privacy Policy</a>
-      <a class="btn" href="./terms-of-service.html">Terms of Service</a>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container">
+      <div class="hero-inner">
+        <span class="hero-pill">100% Free &bull; 100% Client-Side &bull; Chrome Manifest V3</span>
+        <h1>Bulk Export Salesforce Reports &amp; Audit Stale Reports in One Click</h1>
+        <p class="hero-sub">
+          Stop exporting Salesforce reports one by one. Select multiple reports—or your starred recurring favorites—and download a single <strong>Multi-Tab Excel (<code>.xlsx</code>)</strong> workbook or <strong>ZIP of CSVs</strong> straight from Chrome.
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-white cws-install-link" href="https://chromewebstore.google.com/detail/bulk-report-exporter-clea/ccjkepbhhniamdgogkpjnomddmkcjkfc" target="_blank" rel="noopener noreferrer">
+            Add to Chrome — It's Free
+          </a>
+          <a class="btn btn-outline-light" href="#how-it-works">See How It Works</a>
+        </div>
+        <div class="trust-strip">
+          <span><span class="trust-dot">&#10003;</span> Zero Backend Servers</span>
+          <span><span class="trust-dot">&#10003;</span> No OAuth / Connected App Setup</span>
+          <span><span class="trust-dot">&#10003;</span> Lightning, Sandbox &amp; Classic</span>
+        </div>
+      </div>
+      <div class="hero-preview">
+        <img src="./assets/popup-bulk-export.png" alt="Bulk Report Exporter & Cleaner for Salesforce popup showing Bulk Export and Star Favorites" />
+      </div>
     </div>
-    <footer>
-      Published by Report Exporter Support. Independent tool — not affiliated with, endorsed by, or sponsored by Salesforce, Inc.
-    </footer>
-  </main>
+  </section>
+
+  <!-- Features Section -->
+  <section id="features" class="section section--white">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Built for Salesforce Admins &amp; RevOps</span>
+        <h2>Everything You Need for Faster Report Exports &amp; Org Cleanup</h2>
+        <p>No desktop Java installers, no AppExchange packages, and no spreadsheets stitched together by hand.</p>
+      </div>
+
+      <div class="feature-rows">
+        <div class="feature-row">
+          <div class="feature-copy">
+            <h3>Multi-Tab Excel Workbooks &amp; CSV ZIP Bundles</h3>
+            <p>Export selected reports or entire folders into one formatted <strong>Multi-Tab Excel (<code>.xlsx</code>)</strong> file or a <strong>ZIP archive of UTF-8 CSVs</strong>—complete with rate-limit throttling and clear progress tracking.</p>
+            <ul class="check-list">
+              <li><span class="check-icon">&#10003;</span><span>One cleanly sanitized, deduplicated worksheet tab per report (&le; 31 chars) with auto-sized columns</span></li>
+              <li><span class="check-icon">&#10003;</span><span>Supports <strong>Tabular</strong>, <strong>Summary</strong>, and <strong>Matrix</strong> Salesforce reports (with aggregate fallback if detail rows are disabled)</span></li>
+              <li><span class="check-icon">&#10003;</span><span>Clear per-report error notices &amp; automatic 2,000-row API truncation warnings</span></li>
+            </ul>
+          </div>
+          <div class="feature-media">
+            <img src="./assets/popup-excel-result.png" alt="Multi-Tab Excel export completed inside Bulk Report Exporter" />
+          </div>
+        </div>
+
+        <div class="feature-row feature-row--reverse">
+          <div class="feature-copy">
+            <h3>Stale Report Audit &amp; Cleaner</h3>
+            <p>Preparing for an org cleanup or migration? Instantly view every accessible report sorted by <strong>Last Run Date</strong> (Never Run first) and export a shareable audit inventory CSV.</p>
+            <ul class="check-list">
+              <li><span class="check-icon">&#10003;</span><span>One-click filter chips: <strong>Never Run</strong>, <strong>Not Run in 6+ Months</strong>, and <strong>Not Run in 1+ Year</strong></span></li>
+              <li><span class="check-icon">&#10003;</span><span>Sortable by Report Name, Folder, Created By, and Last Run Date</span></li>
+              <li><span class="check-icon">&#10003;</span><span>Export Audit List (CSV) including direct clickable Salesforce report URLs</span></li>
+            </ul>
+          </div>
+          <div class="feature-media">
+            <img src="./assets/popup-stale-audit.png" alt="Stale Report Audit table showing Never Run, 6+ Months, and 1+ Year stale reports" />
+          </div>
+        </div>
+
+        <div class="feature-row">
+          <div class="feature-copy">
+            <h3>Star Favorites for Recurring Weekly &amp; Monthly Packs</h3>
+            <p>Export the same pipeline, ARR, or executive reports every Monday? Star your go-to reports once and re-run them in two clicks without hunting across folders.</p>
+            <ul class="check-list">
+              <li><span class="check-icon">&#10003;</span><span>Saved locally <strong>per Salesforce org</strong> (consultants keep independent favorite lists per client org)</span></li>
+              <li><span class="check-icon">&#10003;</span><span>One-click <strong>Select Favorites</strong> pill and <strong>Favorites</strong> filter toggle</span></li>
+              <li><span class="check-icon">&#10003;</span><span>Gracefully ignores deleted or archived reports</span></li>
+            </ul>
+          </div>
+          <div class="feature-media">
+            <img src="./assets/popup-bulk-export.png" alt="Star Favorites filter and one-click Select Favorites in Bulk Report Exporter" />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section id="how-it-works" class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Zero Setup</span>
+        <h2>Up and Running in 30 Seconds</h2>
+        <p>No Connected App configuration, no API tokens to paste, and no admin package deployment.</p>
+      </div>
+      <div class="steps-grid">
+        <div class="step-card">
+          <span class="step-num">1</span>
+          <h3>Install in Chrome</h3>
+          <p>Add Bulk Report Exporter &amp; Cleaner for Salesforce directly from the Chrome Web Store—completely free.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">2</span>
+          <h3>Open Any Salesforce Tab</h3>
+          <p>Log into any Lightning, My Domain, Sandbox, Developer Edition, or Classic Salesforce org and click the extension icon.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">3</span>
+          <h3>Select &amp; Export</h3>
+          <p>Filter by folder or Star Favorites, choose <strong>Multi-Tab Excel (.xlsx)</strong> or <strong>ZIP of CSVs</strong>, and download locally.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Security & Privacy -->
+  <section id="security" class="section section--white">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Privacy-First Architecture</span>
+        <h2>Designed for Strict Salesforce Security Teams</h2>
+        <p>Your CRM data stays strictly between your browser and your Salesforce org.</p>
+      </div>
+      <div class="security-grid">
+        <div class="sec-card">
+          <h3>&#128274; 100% Client-Side Execution</h3>
+          <p>There is no backend server. All SOQL queries, report parsing, CSV formatting, ZIP compression, and Excel workbook generation run inside Chrome on your machine.</p>
+        </div>
+        <div class="sec-card">
+          <h3>&#128737; Read-Only Salesforce API Calls</h3>
+          <p>Only issues read-only <code>GET</code> requests to Salesforce's official versioned REST &amp; Analytics APIs (<code>v60.0</code>). The extension never modifies or deletes Salesforce records.</p>
+        </div>
+        <div class="sec-card">
+          <h3>&#128100; Respects Your Existing Permissions</h3>
+          <p>Authenticates with your active browser session cookie (<code>sid</code>) strictly in memory. You can only view and export reports your Salesforce user already has permission to access.</p>
+        </div>
+        <div class="sec-card">
+          <h3>&#128683; Zero Telemetry or Third-Party Tracking</h3>
+          <p>No analytics scripts, no ads, no remote code execution, and no session tokens or report metadata ever sent outside your Salesforce org.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" class="section">
+    <div class="container">
+      <div class="section-head">
+        <span class="eyebrow">Common Questions</span>
+        <h2>Frequently Asked Questions</h2>
+      </div>
+      <div class="faq-list">
+        <details class="faq-item" open>
+          <summary>Does any of my Salesforce data leave my computer?</summary>
+          <p>No. The extension has zero backend servers and zero analytics. It sends authenticated read-only requests directly from your browser to your own Salesforce org and builds the ZIP/Excel file locally on your device.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Do I need to configure OAuth, a Connected App, or install an AppExchange package?</summary>
+          <p>No. Simply open any logged-in Salesforce tab in Chrome and click the extension icon. Your Salesforce user profile only needs standard <strong>API Enabled</strong> access (enabled by default in Enterprise, Unlimited, Performance, and Developer editions).</p>
+        </details>
+        <details class="faq-item">
+          <summary>What about Salesforce's 2,000-row Analytics API limit?</summary>
+          <p>Salesforce's synchronous Analytics REST API returns up to 2,000 detail rows per report. If any exported report hits that limit (<code>allData: false</code>), the extension automatically displays a clear warning notice in the export summary so you are never caught off guard.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Does it work with Summary and Matrix reports?</summary>
+          <p>Yes. In addition to Tabular reports, the extension flattens Summary and Matrix report groupings cleanly into rows—and if a report has detail rows disabled in Salesforce, it gracefully falls back to exporting the summary aggregates.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Why do some managed package or Enablement reports show an insufficient privileges error?</summary>
+          <p>Salesforce's Report query can list managed reports (such as Sales Enablement dashboard reports) even when your user does not have the corresponding add-on license to execute them. The extension handles this cleanly by continuing to export all runnable reports and listing any restricted reports clearly in the summary.</p>
+        </details>
+        <details class="faq-item">
+          <summary>Which Salesforce domains are supported?</summary>
+          <p>Lightning Experience (<code>*.lightning.force.com</code>), My Domain (<code>*.my.salesforce.com</code>), Sandboxes, Developer Editions, and Classic orgs (<code>*.salesforce.com</code>).</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA & Support -->
+  <section id="support" class="section section--white">
+    <div class="container">
+      <div class="cta-banner">
+        <h2>Ready to Save Hours on Salesforce Report Exports?</h2>
+        <p>Install Bulk Report Exporter &amp; Cleaner for Salesforce free from the Chrome Web Store—zero setup, 100% private.</p>
+        <a class="btn btn-white cws-install-link" href="https://chromewebstore.google.com/detail/bulk-report-exporter-clea/ccjkepbhhniamdgogkpjnomddmkcjkfc" target="_blank" rel="noopener noreferrer">
+          Add to Chrome — It's Free
+        </a>
+      </div>
+
+      <div class="support-bar">
+        <strong>Questions or Feedback?</strong>
+        <code id="supportEmail">sfreportexporter.support@gmail.com</code>
+        <button id="copyEmailBtn" class="btn btn-primary btn-sm" type="button">Copy Email</button>
+        <a class="btn btn-outline btn-sm" href="mailto:sfreportexporter.support@gmail.com">Open Mail App</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container footer-inner">
+      <div><strong>Bulk Report Exporter &amp; Cleaner for Salesforce</strong> &middot; Published by Report Exporter Support</div>
+      <div class="footer-links">
+        <a href="./privacy-policy.html">Privacy Policy</a>
+        <a href="./terms-of-service.html">Terms of Service</a>
+      </div>
+      <p class="disclaimer">
+        Independent productivity tool — not affiliated with, endorsed by, or sponsored by Salesforce, Inc. "Salesforce" is a registered trademark of Salesforce, Inc.
+      </p>
+    </div>
+  </footer>
+
   <script>
     document.getElementById('copyEmailBtn').addEventListener('click', function () {
       var btn = this;
